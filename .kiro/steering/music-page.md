@@ -80,3 +80,8 @@ To add new tracks:
 - Track IDs are preserved in data attributes for future reference
 - Iframe height set to 300px for consistent appearance
 - Visual mode enabled in SoundCloud player for artwork display
+
+## Melotations Score Viewer
+- The melotations PDF is shown page by page in an in-page viewer (`docs/assets/js/score-viewer.js`, styles under "Score viewer" in `style.css`), not an embedded PDF.
+- `upsert_music.py` extracts each scanned page with `pdfimages -j` (no recompression) to `docs/assets/pdfs/melotations/<pdf-stem>/page-NN.jpg`. Requires poppler (`brew install poppler`); without it the page falls back to embedding the PDF.
+- Viewer: large prev/next, page picker, swipe, arrow keys; full screen with Fit page / Fit width / 200% zoom.

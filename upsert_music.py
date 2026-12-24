@@ -7,6 +7,8 @@ Generates music.html with Optionality Album, Proofs of Concept, and Melotations 
 
 import re
 import shutil
+import subprocess
+import tempfile
 from pathlib import Path
 from bs4 import BeautifulSoup
 
@@ -77,6 +79,72 @@ def load_audio_tabs():
     return tabs
 
 
+def extract_score_pages(pdf_file):
+    """Pull each scanned page out of a melotations PDF as a JPEG for the
+    in-page score viewer (docs/assets/js/score-viewer.js).
+
+    Writes <pdf-stem>/page-01.jpg, page-02.jpg, ... next to the PDF. The JPEG
+    data is copied out of the PDF as-is (pdfimages -j), so nothing is
+    recompressed. Needs poppler's pdfimages and pdfinfo. Returns the page
+    count, or 0 if the pages could not be extracted (the page then falls back
+    to embedding the PDF).
+    """
+    out_dir = pdf_file.parent / pdf_file.stem
+    existing = sorted(out_dir.glob("page-*.jpg"))
+    if existing and all(f.stat().st_mtime >= pdf_file.stat().st_mtime for f in existing):
+        return len(existing)
+    if not (shutil.which("pdfimages") and shutil.which("pdfinfo")):
+        print(f"  ! pdfimages/pdfinfo not found; {pdf_file.name} will be embedded as a PDF")
+        return len(existing)
+    info = subprocess.run(["pdfinfo", str(pdf_file)], capture_output=True, text=True, check=True).stdout
+    pages = int(re.search(r"^Pages:\s+(\d+)", info, re.M).group(1))
+    with tempfile.TemporaryDirectory() as tmp:
+        subprocess.run(["pdfimages", "-j", str(pdf_file), f"{tmp}/p"], check=True)
+        jpgs = sorted(Path(tmp).glob("p-*.jpg"))
+        others = [f for f in Path(tmp).glob("p-*") if f.suffix != ".jpg"]
+        if len(jpgs) != pages or others:
+            print(f"  ! {pdf_file.name}: expected one JPEG scan per page; embedding as a PDF instead")
+            return 0
+        if out_dir.exists():
+            shutil.rmtree(out_dir)
+        out_dir.mkdir(parents=True)
+        for i, f in enumerate(jpgs, 1):
+            shutil.copy2(f, out_dir / f"page-{i:02d}.jpg")
+    print(f"  ✓ Extracted {pages} score pages: {out_dir.relative_to(SCRIPT_DIR)}")
+    return pages
+
+
+def melotation_pdf_html(melotation):
+    """In-page score viewer for a melotations PDF, or an embedded PDF if its
+    pages could not be extracted."""
+    path, pages = melotation['path'], melotation.get('pages', 0)
+    link = f'''<p class="melotation-pdf-link"><a href="{path}" target="_blank" class="melotation-link">Open the PDF in a new tab</a></p>'''
+    if not pages:
+        return f'''                <div class="melotation-pdf">
+                    <h4>{MELOTATIONS_PDF_TITLE}</h4>
+                    <iframe class="melotation-pdf-frame" src="{path}#view=FitH" title="{MELOTATIONS_PDF_TITLE} (PDF)" loading="lazy" style="width:100%;height:85vh;min-height:480px;border:0"></iframe>
+                    {link}
+                </div>'''
+    base = f"{melotation['pages_dir']}/page-"
+    chev = lambda d: f'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="{d}"/></svg>'
+    full = '<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M1 6V1h5M10 1h5v5M15 10v5h-5M6 15H1v-5"/></svg>'
+    return f'''                <div class="melotation-pdf">
+                    <h4>{MELOTATIONS_PDF_TITLE}</h4>
+                    <div class="score-viewer" data-base="{base}" data-pages="{pages}" data-title="{MELOTATIONS_PDF_TITLE}">
+                        <div class="sv-stage"><img class="sv-page" src="{base}01.jpg" alt="{MELOTATIONS_PDF_TITLE}, page 1 of {pages}" width="1700" height="2210" loading="lazy" decoding="async"></div>
+                        <div class="sv-bar">
+                            <button type="button" class="sv-prev" aria-label="Previous page">{chev("M15 4l-8 8 8 8")}</button>
+                            <label class="sv-count">Page <select class="sv-jump" aria-label="Go to page"></select> of {pages}</label>
+                            <button type="button" class="sv-next" aria-label="Next page">{chev("M9 4l8 8-8 8")}</button>
+                            <button type="button" class="sv-zoom" aria-label="Zoom">Fit page</button>
+                            <button type="button" class="sv-full" aria-label="Full screen" title="Full screen">{full}</button>
+                        </div>
+                    </div>
+                    {link}
+                </div>
+                <script src="assets/js/score-viewer.js" defer></script>'''
+
+
 def copy_melotations():
     """Copy melotation PDFs from source to docs"""
     if not MELOTATIONS_SOURCE.exists():
@@ -105,7 +173,9 @@ def copy_melotations():
         melotations.append({
             'filename': pdf_file.name,
             'title': title,
-            'path': f"assets/pdfs/melotations/{pdf_file.name}"
+            'path': f"assets/pdfs/melotations/{pdf_file.name}",
+            'pages_dir': f"assets/pdfs/melotations/{dest_file.stem}",
+            'pages': extract_score_pages(dest_file),
         })
 
     print(f"\n  Melotations copied: {copied_count}")
@@ -267,13 +337,7 @@ def create_music_page(track_tabs, melotations, template_file, output_file):
         )
 
         # Melotations tab content
-        melotations_embeds = '\n'.join([
-            f'''                <div class="melotation-pdf">
-                    <h4>{MELOTATIONS_PDF_TITLE}</h4>
-                    <iframe class="melotation-pdf-frame" src="{melotation['path']}#view=FitH" title="{MELOTATIONS_PDF_TITLE} (PDF)" loading="lazy"></iframe>
-                    <p class="melotation-pdf-link"><a href="{melotation['path']}" target="_blank" class="melotation-link">Open the PDF in a new tab</a></p>
-                </div>''' for melotation in melotations
-        ])
+        melotations_embeds = '\n'.join(melotation_pdf_html(m) for m in melotations)
         score_cards = build_score_cards()
         tab_contents.append(
             f'''                <div class="music-tab-content" id="melotations-content">

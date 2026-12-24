@@ -2213,13 +2213,195 @@ section h2 {
     margin: var(--spacing-3xl) auto 0;
     text-align: center;
 }
-.melotation-pdf-frame {
-    width: 100%;
-    height: 85vh;
-    min-height: 480px;
+.melotation-pdf-link { margin-top: var(--spacing-md); }
+
+/* ========================================
+   Score viewer (Melotations sheet music)
+   One scanned page at a time; see assets/js/score-viewer.js
+   ======================================== */
+.score-viewer {
+    background: var(--color-white);
     border: 1px solid var(--color-bg-subtle);
     border-radius: var(--border-radius-lg);
     box-shadow: var(--shadow-md);
-    background: var(--color-white);
+    padding: 0.75rem;
+    margin-top: var(--spacing-lg);
 }
-.melotation-pdf-link { margin-top: var(--spacing-md); }
+.score-viewer .sv-stage {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    background: #f4f2ee;
+    border-radius: 8px;
+    overflow: hidden;
+}
+.score-viewer .sv-page {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    max-height: calc(100vh - 230px);
+    max-height: calc(100dvh - 230px);
+    aspect-ratio: 1700 / 2210;
+    background: #fff;
+    cursor: zoom-in;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    transition: opacity 0.15s ease;
+}
+.score-viewer.sv-loading .sv-page { opacity: 0.55; }
+.score-viewer .sv-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    /* stays on screen at the bottom while the viewer is in view */
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    margin: 0 -0.75rem -0.75rem;
+    padding: 0.6rem 0.75rem calc(env(safe-area-inset-bottom) + 0.6rem);
+    background: var(--color-white);
+    border-top: 1px solid var(--color-bg-subtle);
+    border-radius: 0 0 var(--border-radius-lg) var(--border-radius-lg);
+}
+.score-viewer:not(.sv-ready) .sv-bar { display: none; }
+.score-viewer button,
+.score-viewer select {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    font: 700 1rem var(--font-family-secondary, system-ui, sans-serif);
+    color: var(--color-text);
+}
+.score-viewer .sv-prev,
+.score-viewer .sv-next {
+    flex: 1 1 0;
+    height: 56px;
+    border: 1px solid #c9c4bb;
+    border-radius: 10px;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+}
+.score-viewer .sv-prev:active:not(:disabled),
+.score-viewer .sv-next:active:not(:disabled) { background: var(--color-bg-subtle); }
+.score-viewer .sv-prev:disabled,
+.score-viewer .sv-next:disabled { opacity: 0.35; cursor: default; }
+.score-viewer .sv-prev svg,
+.score-viewer .sv-next svg { width: 30px; height: 30px; pointer-events: none; }
+.score-viewer .sv-count {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    font: 700 1rem var(--font-family-secondary, system-ui, sans-serif);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+.score-viewer .sv-jump {
+    height: 44px;
+    min-width: 3.6em;
+    padding: 0 0.4rem;
+    border: 1px solid #c9c4bb;
+    border-radius: 8px;
+    background: #fff;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+}
+.score-viewer .sv-full,
+.score-viewer .sv-zoom {
+    flex: none;
+    height: 56px;
+    min-width: 56px;
+    padding: 0 0.8rem;
+    border: 1px solid #c9c4bb;
+    border-radius: 10px;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+.score-viewer .sv-full svg { width: 22px; height: 22px; pointer-events: none; }
+.score-viewer .sv-zoom { display: none; font-size: 0.9rem; }
+.score-viewer button:focus-visible,
+.score-viewer select:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 2px; }
+@media (max-width: 520px) {
+    .score-viewer { padding: 0.5rem; }
+    .score-viewer .sv-bar { margin: 0 -0.5rem -0.5rem; padding-left: 0.5rem; padding-right: 0.5rem; }
+    .score-viewer .sv-bar { gap: 0.4rem; }
+    .score-viewer .sv-full { min-width: 48px; padding: 0 0.6rem; }
+}
+
+/* Full screen: edge to edge, dark backdrop, bar along the bottom */
+html.sv-full-open { overflow: hidden; }
+.score-viewer.sv-is-full {
+    position: fixed;
+    top: 0; right: 0; bottom: 0; left: 0;
+    width: auto;
+    min-width: 100vw;
+    height: 100%;
+    height: 100dvh;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: #111;
+    z-index: 2147483000;
+    display: flex;
+    flex-direction: column;
+}
+.score-viewer.sv-is-full .sv-stage {
+    flex: 1;
+    min-height: 0;
+    border-radius: 0;
+    background: #111;
+    overflow: auto;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-x pan-y;
+    align-items: center;
+}
+.score-viewer.sv-is-full .sv-page {
+    cursor: default;
+    max-height: 100%;
+    max-width: 100%;
+    width: auto;
+    height: auto;
+}
+.score-viewer.sv-is-full[data-mode="width"] .sv-stage { align-items: flex-start; }
+.score-viewer.sv-is-full[data-mode="width"] .sv-page { width: 100%; max-width: 100%; max-height: none; }
+.score-viewer.sv-is-full[data-mode="zoom"] .sv-stage { align-items: flex-start; justify-content: flex-start; }
+.score-viewer.sv-is-full[data-mode="zoom"] .sv-page { width: 200%; max-width: none; max-height: none; flex: none; }
+.score-viewer.sv-is-full .sv-bar {
+    position: static;
+    border-radius: 0;
+    margin: 0;
+    padding: 0.5rem calc(env(safe-area-inset-right) + 0.6rem) calc(env(safe-area-inset-bottom) + 0.5rem) calc(env(safe-area-inset-left) + 0.6rem);
+    background: #1d1d1d;
+    border-top: 1px solid #333;
+}
+.score-viewer.sv-is-full .sv-zoom { display: flex; }
+.score-viewer.sv-is-full button,
+.score-viewer.sv-is-full .sv-jump {
+    background: #2b2b2b;
+    border-color: #4a4a4a;
+    color: #fff;
+}
+.score-viewer.sv-is-full .sv-prev:active:not(:disabled),
+.score-viewer.sv-is-full .sv-next:active:not(:disabled) { background: #444; }
+.score-viewer.sv-is-full .sv-count { color: #fff; }
+@media (orientation: landscape) and (max-height: 500px) {
+    .score-viewer.sv-is-full .sv-bar { padding-top: 0.3rem; padding-bottom: calc(env(safe-area-inset-bottom) + 0.3rem); }
+    .score-viewer.sv-is-full .sv-prev,
+    .score-viewer.sv-is-full .sv-next,
+    .score-viewer.sv-is-full .sv-full,
+    .score-viewer.sv-is-full .sv-zoom { height: 46px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .score-viewer .sv-page { transition: none; }
+}
