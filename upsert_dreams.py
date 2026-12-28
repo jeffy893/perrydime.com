@@ -211,31 +211,46 @@ def generate_dreams_html(dreams):
     # Allegories link, styled like the tabs on other pages
     append_html(container, ALLEGORIES_TABS_HTML)
 
-    # Dream story panel
-    append_html(container, DREAM_STORY_HTML)
+    # Tabs, using the same markup as the music page (handled by main.js)
+    dream_tabs = [
+        ("cosmos-introduction", "🌌", "Cosmos Introduction"),
+        ("dream-art", "🎨", "Dream Art"),
+        ("dream-journals", "📓", "Dream Journals"),
+    ]
+    art_items = scan_dream_art()
+    counts = {"cosmos-introduction": 1, "dream-art": len(art_items), "dream-journals": len(dreams)}
+    tab_buttons = "".join(
+        f'<button class="music-tab{" active" if i == 0 else ""}" data-tab="{tid}">'
+        f'<span class="tab-icon">{icon}</span><span class="tab-label">{label}</span>'
+        f'<span class="tab-count">{counts[tid]}</span></button>'
+        for i, (tid, icon, label) in enumerate(dream_tabs)
+    )
+    append_html(container, f'<div class="music-tabs">{tab_buttons}</div>')
+
+    def tab_panel(tid, active=False):
+        panel = soup.new_tag('div', id=f"{tid}-content", **{'class': 'music-tab-content' + (' active' if active else '')})
+        container.append(panel)
+        return panel
+
+    # Cosmos introduction
+    append_html(tab_panel("cosmos-introduction", active=True), DREAM_STORY_HTML)
 
     # Dream art gallery
-    art_h2 = soup.new_tag('h2', **{'class': 'dream-subhead'})
-    art_h2.string = "Dream Art"
-    container.append(art_h2)
+    art_panel = tab_panel("dream-art")
     art_gallery = soup.new_tag('div', **{'class': 'dream-art-gallery'})
-    for art in scan_dream_art():
+    for art in art_items:
         append_html(art_gallery, dream_art_item_html(art))
-    container.append(art_gallery)
+    art_panel.append(art_gallery)
 
-    # Dream journals go last
-    journals_h2 = soup.new_tag('h2', **{'class': 'dream-subhead'})
-    journals_h2.string = "Dream Journals"
-    container.append(journals_h2)
-
+    # Dream journals
+    journals_panel = tab_panel("dream-journals")
     journals_p = soup.new_tag('p', **{'class': 'section-intro'})
     journals_p.string = "A collection of handwritten dream descriptions and reflections."
-    container.append(journals_p)
-
+    journals_panel.append(journals_p)
     dreams_grid = soup.new_tag('div', **{'class': 'dreams-grid'})
     for dream in dreams:
         dreams_grid.append(create_dream_card(soup, dream))
-    container.append(dreams_grid)
+    journals_panel.append(dreams_grid)
 
     # Write output
     with open(OUTPUT_FILE, 'w', encoding='utf-8') as f:
