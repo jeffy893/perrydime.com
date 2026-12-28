@@ -33,6 +33,7 @@ TRACK_TABS = [
 # "Artist_" (dashes replaced with spaces) is the displayed title.
 AUDIO_TABS = [
     ("Christmas", "christmas", "Christmas", "🎄"),
+    ("National Anthem", "national-anthem", "National Anthem", "🇺🇸"),
 ]
 
 # Optional intro block shown above a tab's grid (kept here so regeneration preserves it)
