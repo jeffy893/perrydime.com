@@ -44,7 +44,7 @@ DREAM_STORY_HTML = """
   <p>I meditated, cross-legged, looking straight up into the cosmos, until the cosmos recognized me.</p>
   <p>A giant white moth flew up to me. A burro whinnied in the distance.</p>
   <p>Amongst the most fear and awe I had ever felt, I fell asleep:</p>
-  <blockquote>In my dream, I sat as a tiny man, swinging my feet on a tiny ledge in a giant library with a giant and long-bodied alien librarian. The librarian brought a book down to my face - from which I could only make out one line. This one line that I read from the alien language, I was told, would take books and books of english mathematics and artificial computer languages to spell out.</blockquote>
+  <blockquote>In my dream, I sat as a tiny man, swinging my feet on a tiny ledge in a giant library with a giant and long-bodied alien librarian. The librarian brought a book down to my face - from which I could only make out one line. This one line that I read from the alien language, I was told, would take books and books of english, mathematics and artificial computer languages to spell out.</blockquote>
   <p>I woke abruptly, and knew my introduction was complete…</p>
   <p>When back down in the wash, headed towards my car, I turned around, and my headlamp lit up ~20 eyes of coyotes… I quickened my pace, while rotating, to validate I was staying ahead of the approaching eyes.</p>
   <p>I made it to the car, drove home, had a sandwich,…, and went to bed.</p>
