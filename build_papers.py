@@ -40,7 +40,8 @@ PAPERS = [
     ("2026-09-26_Responsibility-Futures_White-Paper", "2026-09-26", "Working Paper",
      "Pricing the Line Item", "Responsibility Futures as a Supply-Chain of Behavior",
      C + "05_richards-repo/richards.estate/strategy/item-assure-strategy/responsibility-futures/2026-09-26_Responsibility-Futures_WhitePaper.html"),
-    ("2026-09-26_Supply-Chains-for-Responsibility", "2026-09-26", "Thought Piece", "Supply Chains for Responsibility", None,
+    ("2026-09-26_Supply-Chains-for-Responsibility", "2026-09-26", "Thought Piece", "Supply Chains for Responsibility",
+     "Where inventory mathematics meets the responsibility ratio",
      C + "05_richards-repo/richards.estate/strategy/item-assure-strategy/responsibility-futures/2026-09-26_Supply-Chains-for-Responsibility.html"),
     ("2026-09-20_LLM-Psychology", "2026-09-20", "Thought Piece", "Separating the Wheat From the Chaff", None,
      PD + "writings/003_Thoughts/2026-09-20_LLM-Psychology.html"),
@@ -115,7 +116,10 @@ def summary(s):
 
 def subtitle(s):
     m = re.search(r'class="subtitle"[^>]*>(.*?)</p>', s, re.S)
-    return text(m.group(1)) if m else ""
+    if not m:
+        return ""
+    t = text(m.group(1))
+    return t if len(t) <= 160 else t[:160].rsplit(" ", 1)[0] + "…"
 
 
 def stamp(s, doctype, d):
