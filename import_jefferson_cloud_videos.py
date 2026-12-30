@@ -31,7 +31,6 @@ VIDEOS = [
     (N + "manhattan-fireworks.MOV", "Manhattan-Fireworks"),
     (N + "nathans-hotdogs.MOV", "Nathans-Hotdogs"),
     ("zzz_archive/halloween.MOV", "Halloween"),
-    ("zzz_archive/mustache-no-audio.mp4", "Mustache"),
 ]
 
 # Clips with busy motion (foliage) that stay large at the defaults: (max size, CRF)
