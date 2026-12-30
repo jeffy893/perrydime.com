@@ -64,7 +64,7 @@ def card(r):
          <p>{esc(r["summary"])}</p>
          <div class="paper-links">
           <a href="assets/papers/{slug}.html" target="_blank" rel="noopener">Read online</a>
-          <a class="pdf" href="assets/papers/{slug}.pdf" download>Download PDF</a>
+          <a class="pdf" href="assets/papers/{slug}.pdf" target="_blank" rel="noopener">Download PDF</a>
          </div>
         </div>
        </details>"""
