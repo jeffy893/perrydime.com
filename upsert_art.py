@@ -71,6 +71,21 @@ def copy_art_files():
     print(f"\n  Files copied: {copied_count}")
     print(f"  Files skipped (already exist): {skipped_count}")
 
+def load_dates(folder):
+    """stem -> date from source/art/[folder/]_dates.csv (written by make_art_dates.py)"""
+    import csv
+    path = SOURCE_ART_DIR / folder / '_dates.csv' if folder else SOURCE_ART_DIR / '_dates.csv'
+    if not path.exists():
+        return {}
+    with open(path, encoding='utf-8') as f:
+        return {row['stem']: row['date'] for row in csv.DictReader(f)}
+
+def sort_newest_first(images, dates):
+    """Newest first; undated items go last, in file-name order."""
+    images.sort(key=lambda x: x['filename'])
+    images.sort(key=lambda x: dates.get(Path(x['filename']).stem, ''), reverse=True)
+    return images
+
 def scan_art_directory():
     """Scan art directory and organize images by folder"""
     art_structure = {
@@ -115,12 +130,11 @@ def scan_art_directory():
                         'poster': f"assets/img/art/{folder_name}/posters/{poster.name}" if poster.exists() else None
                     })
 
-            # For Home_Art: descending order with St_Augustine pinned at top
+            # Newest first; Home_Art keeps St_Augustine pinned at the top
+            images = sort_newest_first(images, load_dates(folder_name))
             if folder_name == 'Home_Art':
                 pinned = [i for i in images if 'St_Augustine' in i['filename']]
-                rest = [i for i in images if 'St_Augustine' not in i['filename']]
-                rest.sort(key=lambda x: x['filename'], reverse=True)
-                images = pinned + rest
+                images = pinned + [i for i in images if 'St_Augustine' not in i['filename']]
 
             art_structure['subfolders'][folder_name] = images
 
@@ -130,6 +144,7 @@ def scan_art_directory():
                 with open(desc_file, 'r', encoding='utf-8') as f:
                     art_structure['descriptions'][folder_name] = f.read().strip()
 
+    art_structure['root'] = sort_newest_first(art_structure['root'], load_dates(None))
     return art_structure
 
 def format_folder_name(folder_name):
