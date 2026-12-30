@@ -61,6 +61,19 @@ def append_html(parent, html):
 # Dream art shown first, in this order; the rest follow alphabetically
 ART_PINNED = ["queen-dream", "ice-cream-dream"]
 
+# Display titles: the dream's name, then what the picture shows
+ART_TITLES = {
+    "queen-dream": "Queen Dream: Forest Palace at Dusk",
+    "ice-cream-dream": "Ice Cream Dream: Ball and Chain on Main Street",
+    "baja-trptych": "Baja Triptych: Desert, Night City, Green Future",
+    "bermuda-timepiece": "Bermuda Timepiece: The La Jolla Shores Watch",
+    "firmaments": "Firmaments: Lanterns in the Shaft",
+    "grand-arbiter": "The Grand Arbiter: Clock of Justice in the Library",
+    "space-station-drip-tape": "Space Station Drip Tape: Gardeners in Orbit",
+    "super-malls": "Super Malls: The Atrium Market",
+    "viking-bard": "Viking Bard: Runes at the Center",
+}
+
 
 def scan_dream_art():
     """Compress dream art (PNG or HEIC) to JPG (full + thumb) and return entries"""
@@ -83,7 +96,7 @@ def scan_dream_art():
                 c = im.copy()
                 c.thumbnail((size, size), Image.LANCZOS)
                 c.save(dest, "JPEG", quality=quality, optimize=True, progressive=True)
-        items.append({'title': src.stem.replace('-', ' ').title(), 'stem': src.stem})
+        items.append({'title': ART_TITLES.get(src.stem, src.stem.replace('-', ' ').title()), 'stem': src.stem})
         print(f"  ✓ Dream art: {src.name}")
     return items
 
