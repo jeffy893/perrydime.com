@@ -80,6 +80,17 @@ def load_dates(folder):
     with open(path, encoding='utf-8') as f:
         return {row['stem']: row['date'] for row in csv.DictReader(f)}
 
+def apply_titles(images, folder):
+    """Use display titles from source/art/[folder/]_titles.csv (stem,title) where given"""
+    import csv
+    path = SOURCE_ART_DIR / folder / '_titles.csv' if folder else SOURCE_ART_DIR / '_titles.csv'
+    if path.exists():
+        with open(path, encoding='utf-8') as f:
+            titles = {row['stem']: row['title'] for row in csv.DictReader(f)}
+        for img in images:
+            img['title'] = titles.get(Path(img['filename']).stem, img['title'])
+    return images
+
 def sort_newest_first(images, dates):
     """Newest first; undated items go last, in file-name order."""
     images.sort(key=lambda x: x['filename'])
@@ -131,7 +142,7 @@ def scan_art_directory():
                     })
 
             # Newest first; Home_Art keeps St_Augustine pinned at the top
-            images = sort_newest_first(images, load_dates(folder_name))
+            images = sort_newest_first(apply_titles(images, folder_name), load_dates(folder_name))
             if folder_name == 'Home_Art':
                 pinned = [i for i in images if 'St_Augustine' in i['filename']]
                 images = pinned + [i for i in images if 'St_Augustine' not in i['filename']]
@@ -144,7 +155,7 @@ def scan_art_directory():
                 with open(desc_file, 'r', encoding='utf-8') as f:
                     art_structure['descriptions'][folder_name] = f.read().strip()
 
-    art_structure['root'] = sort_newest_first(art_structure['root'], load_dates(None))
+    art_structure['root'] = sort_newest_first(apply_titles(art_structure['root'], None), load_dates(None))
     return art_structure
 
 def format_folder_name(folder_name):
