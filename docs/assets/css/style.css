@@ -2431,3 +2431,22 @@ html.sv-full-open { overflow: hidden; }
     font-weight: 600;
     font-size: 0.95rem;
 }
+
+/* Home page: featured dream art card, centered below the media row */
+.home-dream-card {
+    width: min(100%, 360px);
+    margin: var(--spacing-xl) auto 0;
+}
+.home-dream-card figcaption {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs, 0.25rem);
+}
+.home-dream-link {
+    font-weight: 600;
+    color: var(--color-accent);
+    text-decoration: none;
+}
+.home-dream-link:hover {
+    text-decoration: underline;
+}

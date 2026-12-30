@@ -58,18 +58,27 @@ def append_html(parent, html):
         parent.append(el)
 
 
+# Dream art shown first, in this order; the rest follow alphabetically
+ART_PINNED = ["queen-dream", "ice-cream-dream"]
+
+
 def scan_dream_art():
-    """Compress dream art PNGs to JPG (full + thumb) and return entries"""
-    from PIL import Image
+    """Compress dream art (PNG or HEIC) to JPG (full + thumb) and return entries"""
+    from PIL import Image, ImageOps
+    import pillow_heif
+    pillow_heif.register_heif_opener()
     items = []
     if not ART_SRC_DIR.exists():
         return items
     ART_DEST_DIR.mkdir(parents=True, exist_ok=True)
-    for src in sorted(ART_SRC_DIR.glob("*.png")):
+    sources = [p for p in ART_SRC_DIR.iterdir() if p.suffix.lower() in (".png", ".heic")]
+    rank = {stem: i for i, stem in enumerate(ART_PINNED)}
+    sources.sort(key=lambda p: (rank.get(p.stem, len(rank)), p.name))
+    for src in sources:
         full = ART_DEST_DIR / f"{src.stem}.jpg"
         thumb = ART_DEST_DIR / f"{src.stem}-thumb.jpg"
         if not full.exists() or full.stat().st_mtime < src.stat().st_mtime:
-            im = Image.open(src).convert("RGB")
+            im = ImageOps.exif_transpose(Image.open(src)).convert("RGB")
             for dest, size, quality in ((full, 1800, 82), (thumb, 800, 80)):
                 c = im.copy()
                 c.thumbnail((size, size), Image.LANCZOS)
