@@ -422,10 +422,6 @@ def main():
     print("\n2. Generating publications.html...")
     generate_publications_html(publications)
 
-    # Re-add The Great Anxiety audiobook feature after the hero
-    from upsert_great_anxiety import upsert as upsert_great_anxiety
-    upsert_great_anxiety(OUTPUT_FILE)
-
     # Re-add the Papers tab (dictated white papers and thought pieces)
     from upsert_papers import upsert as upsert_papers
     upsert_papers(OUTPUT_FILE)

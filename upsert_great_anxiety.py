@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
 """
 Inserts the "The Great Anxiety" feature (read or listen to the audiobook) into the
-home page and the publications page.
+home page.
 
-On the home page the section sits between Creative Expressions and Featured Works; on the
-publications page it sits right after the hero. It is wrapped in marker comments, so running
-this again replaces it instead of adding a second copy. upsert_publications.py calls it after
-regenerating publications.html.
+The section sits between Creative Expressions and Featured Works. It is wrapped in marker
+comments, so running this again replaces it instead of adding a second copy. (It used to
+appear on the publications page too; that copy was removed because it duplicated the home page.)
 
 Content mirrors story.jefferson.cloud (source:
 02_jefferson.cloud/0000_TheGreatAnxiety/story-jefferson-cloud.html) and the KDP listing
@@ -16,7 +15,7 @@ import re
 from pathlib import Path
 
 DOCS = Path(__file__).parent.resolve() / "docs"
-PAGES = [DOCS / "index.html", DOCS / "publications.html"]
+PAGES = [DOCS / "index.html"]  # home page only; removed from publications.html
 
 START = "<!-- great-anxiety:start -->"
 END = "<!-- great-anxiety:end -->"
