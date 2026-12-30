@@ -102,11 +102,13 @@ def scan_dream_art():
 
 
 def dream_art_item_html(art):
+    # Same card as the art page: square image, title slides up over it on hover
     return (
-        f'<figure class="dream-art-item">'
+        f'<div class="art-item">'
         f'<a class="art-link" data-title="{art["title"]}" href="assets/img/dreams/{art["stem"]}.jpg">'
         f'<img alt="{art["title"]}" loading="lazy" src="assets/img/dreams/{art["stem"]}-thumb.jpg"/>'
-        f'</a><figcaption>{art["title"]}</figcaption></figure>'
+        f'<div class="art-overlay"><span class="art-title">{art["title"]}</span></div>'
+        f'</a></div>'
     )
 
 
@@ -259,7 +261,7 @@ def generate_dreams_html(dreams):
 
     # Dream art gallery
     art_panel = tab_panel("dream-art")
-    art_gallery = soup.new_tag('div', **{'class': 'dream-art-gallery'})
+    art_gallery = soup.new_tag('div', **{'class': 'art-gallery'})
     for art in art_items:
         append_html(art_gallery, dream_art_item_html(art))
     art_panel.append(art_gallery)
