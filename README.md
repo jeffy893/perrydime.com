@@ -55,6 +55,7 @@ All colors are derived from `source/branding/perrydime-logo.png`:
 ### Publications
 - **Prose Tab (14 items):** Books, essays, and academic works
 - **Poetry Tab (5 items):** Poetry collections
+- **Papers Tab (14 items):** Dictated white papers and thought pieces, newest first, as expandable cards with "Read online" and "Download PDF". `build_papers.py` collects each paper from its home repo, stamps it with the Perry Dime Publications header and footer, embeds images, renders the PDF with weasyprint, and writes `source/publications-prose/papers/` and `docs/assets/papers/`. `upsert_papers.py` builds the tab from `Papers-Summary.csv`; `upsert_publications.py` calls it. To add a paper, add a row to `PAPERS` in `build_papers.py`, then run `python3 build_papers.py && python3 upsert_papers.py`.
 - Features Perry Dime Publications logo
 - Links to Amazon (Kindle/Print) or PDF downloads
 
