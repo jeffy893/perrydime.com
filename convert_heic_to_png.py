@@ -19,7 +19,8 @@ SCRIPT_DIR = Path(__file__).parent.resolve()
 SOURCE_DIR = SCRIPT_DIR / "source/art"
 OUTPUT_DIR = SCRIPT_DIR / "docs/assets/img/art"
 PNG_QUALITY = 95  # High quality for web
-MAX_DIMENSION = 2400  # Max width or height for web optimization
+MAX_DIMENSION = 1800  # Max width or height for web optimization
+JPEG_QUALITY = 85  # Photos are saved as JPEG; PNG was 5-10x larger for no visible gain
 
 def ensure_directory(path):
     """Create directory if it doesn't exist."""
@@ -64,12 +65,13 @@ def convert_heic_to_png(heic_path, png_path):
             # Optimize for web
             img = optimize_image(img)
             
-            # Save as PNG with optimization
-            img.save(
+            # Save as progressive JPEG
+            img.convert('RGB').save(
                 png_path,
-                'PNG',
+                'JPEG',
+                quality=JPEG_QUALITY,
                 optimize=True,
-                compress_level=6  # Good balance between size and speed
+                progressive=True
             )
         
         return True
@@ -122,7 +124,7 @@ def main():
         rel_path = heic_path.relative_to(SOURCE_DIR)
         
         # Create corresponding PNG path in output directory
-        png_rel_path = rel_path.with_suffix('.png')
+        png_rel_path = rel_path.with_suffix('.jpg')
         png_path = OUTPUT_DIR / png_rel_path
         
         # Ensure subdirectory exists
