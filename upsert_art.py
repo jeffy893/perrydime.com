@@ -75,8 +75,8 @@ def scan_art_directory():
         print(f"Error: {DEST_ART_DIR} does not exist")
         return art_structure
 
-    # Get all items in art directory
-    for item in sorted(DEST_ART_DIR.iterdir()):
+    # Get all items in art directory (Perry_Dime_Apple was IMG_0961; keep its place)
+    for item in sorted(DEST_ART_DIR.iterdir(), key=lambda p: p.name.replace('Perry_Dime_Apple', 'IMG_0961')):
         if item.is_file() and item.suffix.lower() in ['.png', '.jpg', '.jpeg', '.webp']:
             # Root level image
             art_structure['root'].append({
@@ -282,6 +282,12 @@ def generate_art_html(art_structure):
                 icon = '🏠'
             elif 'desert' in folder_name.lower() or 'watering' in folder_name.lower():
                 icon = '🌿'
+            elif 'poetry' in folder_name.lower():
+                icon = '✍️'
+            elif 'thought' in folder_name.lower():
+                icon = '💡'
+            elif 'responsibility' in folder_name.lower():
+                icon = '⚖️'
             
             tabs.append({
                 'id': folder_name.lower().replace('_', '-').replace(' ', '-'),

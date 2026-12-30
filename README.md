@@ -63,6 +63,7 @@ All colors are derived from `source/branding/perrydime-logo.png`:
 - **General Collection (22 images):** Root-level artwork
 - **Female Form (14 images):** Figure studies
 - **Home Art (14 images):** Domestic and interior artwork
+- **Poetry Art (22), Thought Pieces (29), Responsibility Futures (24):** Poem images, idea and instruction images, and the AI-illustrated Responsibility Futures campaign, imported from 02_jefferson.cloud by `import_jefferson_cloud_art.py` (resized for the web into `source/art/<tab>/`). Run `python3 import_jefferson_cloud_art.py && python3 upsert_art.py` after editing its list.
 - Interactive lightbox with keyboard navigation (arrows, escape)
 - Lazy loading for performance
 
