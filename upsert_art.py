@@ -45,7 +45,15 @@ def copy_art_files():
             dest_subfolder.mkdir(parents=True, exist_ok=True)
             
             for img in subfolder.iterdir():
-                if img.is_file() and img.suffix.lower() in ['.png', '.jpg', '.jpeg', '.webp']:
+                if img.is_dir() and img.name == 'posters':
+                    # Video poster frames
+                    (dest_subfolder / 'posters').mkdir(exist_ok=True)
+                    for poster in img.glob('*.jpg'):
+                        if not (dest_subfolder / 'posters' / poster.name).exists():
+                            shutil.copy2(poster, dest_subfolder / 'posters' / poster.name)
+                            copied_count += 1
+                    continue
+                if img.is_file() and img.suffix.lower() in ['.png', '.jpg', '.jpeg', '.webp', '.mp4']:
                     dest_file = dest_subfolder / img.name
                     if not dest_file.exists():
                         shutil.copy2(img, dest_file)
@@ -96,6 +104,15 @@ def scan_art_directory():
                         'filename': img.name,
                         'path': f"assets/img/art/{folder_name}/{img.name}",
                         'title': img.stem.replace('_', ' ').replace('-', ' ')
+                    })
+                elif img.is_file() and img.suffix.lower() == '.mp4':
+                    poster = item / 'posters' / f"{img.stem}.jpg"
+                    images.append({
+                        'filename': img.name,
+                        'path': f"assets/img/art/{folder_name}/{img.name}",
+                        'title': img.stem.replace('_', ' ').replace('-', ' '),
+                        'video': True,
+                        'poster': f"assets/img/art/{folder_name}/posters/{poster.name}" if poster.exists() else None
                     })
 
             # For Home_Art: descending order with St_Augustine pinned at top
@@ -169,6 +186,20 @@ def create_gallery_grid(soup, images):
     gallery_grid = soup.new_tag('div', **{'class': 'art-gallery'})
     
     for img_data in images:
+        if img_data.get('video'):
+            # Video item: plays in place (the lightbox is for images only)
+            item = soup.new_tag('div', **{'class': 'art-item art-video'})
+            attrs = {'src': img_data['path'], 'controls': '', 'preload': 'none',
+                     'playsinline': '', 'aria-label': img_data['title']}
+            if img_data.get('poster'):
+                attrs['poster'] = img_data['poster']
+            item.append(soup.new_tag('video', **attrs))
+            caption = soup.new_tag('p', **{'class': 'art-video-title'})
+            caption.string = img_data['title']
+            item.append(caption)
+            gallery_grid.append(item)
+            continue
+
         # Gallery item
         item = soup.new_tag('div', **{'class': 'art-item'})
         
@@ -282,6 +313,8 @@ def generate_art_html(art_structure):
                 icon = '🏠'
             elif 'desert' in folder_name.lower() or 'watering' in folder_name.lower():
                 icon = '🌿'
+            elif 'video' in folder_name.lower():
+                icon = '🎬'
             elif 'poetry' in folder_name.lower():
                 icon = '✍️'
             elif 'thought' in folder_name.lower():

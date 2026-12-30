@@ -2405,3 +2405,29 @@ html.sv-full-open { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
     .score-viewer .sv-page { transition: none; }
 }
+
+/* Video items in the art gallery (play in place, no lightbox) */
+.art-item.art-video {
+    aspect-ratio: auto;
+    display: flex;
+    flex-direction: column;
+    background-color: #111;
+}
+.art-item.art-video:hover {
+    transform: none;
+}
+.art-video video {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: contain;
+    background: #111;
+    display: block;
+}
+.art-video-title {
+    margin: 0;
+    padding: 0.6rem 0.8rem;
+    background: var(--color-white);
+    color: var(--color-primary);
+    font-weight: 600;
+    font-size: 0.95rem;
+}
